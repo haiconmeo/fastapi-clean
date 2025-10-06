@@ -1,5 +1,5 @@
 import datetime
-from services.common.response.user_wallet_response import UserWalletResponse
+from app.common.response.user_wallet_response import UserWalletResponse
 from pydantic import BaseModel
 from typing import Optional
 

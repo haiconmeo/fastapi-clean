@@ -5,7 +5,7 @@ import json
 import logging
 from typing import Optional, Any
 from objtyping import to_primitive
-from services.common.redis import redis_client
+from app.common.redis import redis_client
 
 logger = logging.getLogger(__name__)
 

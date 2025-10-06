@@ -1,20 +1,14 @@
 import random
 import logging
-from sqlalchemy.orm import Session
 from typing import Optional
-from services.common.database import SessionLocal
-from services.common.utils.email_utils import EmailUtils
-from services.common.utils.cache_utils import CacheUtils
-from services.common.redis_keys import RedisKeys
-
-from services.admin_service.repositories.user_repository import UserRepository
-from services.admin_service.repositories.user_access_token_repository import UserAccessTokenRepository
-from services.admin_service.services.sys_config_service import SysConfigService
-from services.admin_service.constants.sys_config_key import (
+from app.common.config import Config
+from app.repositories.user_repository import UserRepository
+from app.repositories.user_access_token_repository import UserAccessTokenRepository
+from app.constants.sys_config_key import (
     KEY_LOGIN_GOOGLE_CLIENT,
     KEY_LOGIN_GOOGLE_SECRET,
 )
-from services.common.utils.auth import delete_token
+from app.common.utils.auth import delete_token
 
 from google.auth.transport.requests import Request as GoogleRequest
 from google.oauth2 import id_token
@@ -25,56 +19,11 @@ logger = logging.getLogger(__name__)
 
 class AuthService:
 
-    def __init__(self, db: Session = SessionLocal()):
-        self.db = db
-        self.user_repository = UserRepository(db)
-        self.user_access_token_repository = UserAccessTokenRepository(db)
-        self.sys_config_service = SysConfigService(db)
+    def __init__(self):
+        self.user_repository = UserRepository()
+        self.user_access_token_repository = UserAccessTokenRepository()
 
-    def send_email_login_captcha(self, email: str) -> bool:
-        """
-        Sends a login captcha code to the specified email address.
-        The function generates a random 6-digit captcha code, stores it in Redis cache for 10 minutes,
-        and sends the code to the user's email using HTML template.
-        Args:
-            email (str): The recipient's email address.
-        Returns:
-            bool: True if email was sent successfully, otherwise False.
-        """
-        # Generate random 6-digit verification code
-        captcha = str(random.randint(100000, 999999))
 
-        # Cache to redis
-        CacheUtils.set_cache(RedisKeys.email_login_captcha(email), captcha, 10 * 60)
-
-        # Send verification code using HTML email template
-        return EmailUtils.send_register_code_email(self.db, email, captcha)
-
-    def email_login_by_captcha(self, email: str, captcha: str) -> Optional[str]:
-        cache_value = CacheUtils.get_cache(RedisKeys.email_login_captcha(email))
-        if cache_value is None:
-            logger.warning(f"not found captcha, email: {email}")
-            return None
-        if captcha == cache_value:
-            logger.info(f"check email login code right, email: {email}")
-            user = self.user_repository.get_by_email(email)
-
-            # User doesn't exist, register first
-            if user is None:
-                user = self.user_repository.create(email=email, register_type="email", role_id=2)
-            if user is None:
-                logger.warning(f"Failed to register user with email: {email}")
-                return None
-
-            # Create user access token
-            token = self.create_user_token(user.id)
-            if token is None:
-                logger.warning(f"Failed to create user token for email: {email}")
-                return None
-            # Clear verification code cache
-            CacheUtils.set_cache(RedisKeys.email_login_captcha(email), None)
-            return token
-        return None
     def email_login_by_password(self, email: str, password: str) -> Optional[str]:
         user = self.user_repository.get_by_email(email)
         # User doesn't exist, register first
@@ -152,8 +101,8 @@ class AuthService:
         """
         try:
             # Get Google OAuth configuration from system config
-            google_client_id = self.sys_config_service.get_value_by_key(KEY_LOGIN_GOOGLE_CLIENT)
-            google_client_secret = self.sys_config_service.get_value_by_key(KEY_LOGIN_GOOGLE_SECRET)
+            google_client_id = Config.KEY_LOGIN_GOOGLE_CLIENT
+            google_client_secret = Config.KEY_LOGIN_GOOGLE_SECRET
             google_redirect_uri = redirect_uri
 
             if not google_client_id or not google_client_secret or not google_redirect_uri:

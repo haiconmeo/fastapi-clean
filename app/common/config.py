@@ -14,12 +14,12 @@ class Config:
     DEBUG = os.getenv("DEBUG", "true").lower() == "true"
     LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
 
-    # MySQL database configuration
-    MYSQL_HOST = os.getenv("MYSQL_HOST", "mysql")
-    MYSQL_PORT = int(os.getenv("MYSQL_PORT", 3306))
-    MYSQL_USER = os.getenv("MYSQL_USER", "root")
-    MYSQL_PASSWORD = os.getenv("MYSQL_PASSWORD", "123456")
-    MYSQL_DB = os.getenv("MYSQL_DB", "xpack")
+    # AWS Configuration
+    AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID")
+    AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
+    AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
+    DYNAMODB_ENDPOINT_URL = os.getenv("DYNAMODB_ENDPOINT_URL")  # For local development with DynamoDB Local
+
 
     # Database connection pool settings
     DB_POOL_SIZE = int(os.getenv("DB_POOL_SIZE", 20))
@@ -28,22 +28,9 @@ class Config:
     DB_POOL_RECYCLE = int(os.getenv("DB_POOL_RECYCLE", 3600))
     DB_POOL_PRE_PING = os.getenv("DB_POOL_PRE_PING", "true").lower() == "true"
 
-    SMTP_HOST = os.getenv("SMTP_HOST", "smtp.example.com")
-    SMTP_PORT = int(os.getenv("SMTP_PORT", 465))
-    SMTP_USER = os.getenv("SMTP_USER", "your_email@example.com")
-    SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "your_password")
-    SMTP_SENDER = os.getenv("SMTP_SENDER", SMTP_USER)
-
     REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
     REDIS_PORT = int(os.getenv("REDIS_PORT", 6379))
-    REDIS_PASSWORD = os.getenv("REDIS_PASSWORD", "redis")
     REDIS_DB = int(os.getenv("REDIS_DB", 0))
-
-    RABBITMQ_HOST = os.getenv("RABBITMQ_HOST", "localhost")
-    RABBITMQ_PORT = int(os.getenv("RABBITMQ_PORT", 5672))
-    RABBITMQ_USER = os.getenv("RABBITMQ_USER", "guest")
-    RABBITMQ_PASSWORD = os.getenv("RABBITMQ_PASSWORD", "guest")
-    RABBITMQ_VHOST = os.getenv("RABBITMQ_VHOST", "/")
 
     # No authentication required paths
     # Can be overridden with NO_AUTH_PATHS environment variable (comma-separated)

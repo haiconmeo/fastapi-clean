@@ -6,10 +6,10 @@ from fastapi import Request, HTTPException
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from services.common.exceptions import BaseAPIException
-from services.common.utils.response_utils import ResponseUtils
-from services.common.logging_config import get_logger
-from services.common import error_msg
+from app.common.exceptions import BaseAPIException
+from app.common.utils.response_utils import ResponseUtils
+from app.common.logging_config import get_logger
+from app.common import error_msg
 
 logger = get_logger(__name__)
 

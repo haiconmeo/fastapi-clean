@@ -1,8 +1,8 @@
-from services.common.database import get_db
-from services.common.utils.auth import verify_token
-from services.common.config import Config
-from services.common.logging_config import get_logger
-from services.common.utils.response_utils import ResponseUtils
+from app.common.database import get_db
+from app.common.utils.auth import verify_token
+from app.common.config import Config
+from app.common.logging_config import get_logger
+from app.common.utils.response_utils import ResponseUtils
 import json
 
 logger = get_logger(__name__)

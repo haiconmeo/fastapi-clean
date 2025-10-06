@@ -1,7 +1,7 @@
 # Unified response utilities for consistent API responses
 
 from typing import Any, Optional, Dict
-from services.common.exceptions import BaseAPIException
+from app.common.exceptions import BaseAPIException
 
 
 class ResponseUtils:

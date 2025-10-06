@@ -7,8 +7,8 @@ import logging
 import pickle
 from typing import Optional, Any
 from objtyping import to_primitive
-from services.common.redis import redis_client
-from services.common.utils.sqlalchemy_utils import SqlalchemyUtils
+from app.common.redis import redis_client
+from app.common.utils.sqlalchemy_utils import SqlalchemyUtils
 
 logger = logging.getLogger(__name__)
 

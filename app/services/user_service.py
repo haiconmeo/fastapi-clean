@@ -1,16 +1,13 @@
 from sqlalchemy.orm import Session
 from typing import Optional, Tuple, List
-from services.common.models.user import User
-from services.common.database import SessionLocal
+from app.models.user import User
 
-from services.admin_service.repositories.user_repository import UserRepository
-from services.admin_service.repositories.user_wallet_repository import UserWalletRepository
+from app.repositories.user_repository import UserRepository
 
 
 class UserService:
-    def __init__(self, db: Session = SessionLocal()):
-        self.user_repository = UserRepository(db)
-        self.user_wallet_repository = UserWalletRepository(db)
+    def __init__(self):
+        self.user_repository = UserRepository()
 
     def get_by_id(self, user_id: str) -> Optional[User]:
         """Get user by ID"""

@@ -1,12 +1,12 @@
 import aiohttp
 import asyncio
 from typing import Optional, Dict, Any
-from services.common.exceptions import (
+from app.common.exceptions import (
     ValidationException, 
     InternalServerException,
     ServiceUnavailableException
 )
-from services.common.logging_config import get_logger
+from app.common.logging_config import get_logger
 
 logger = get_logger(__name__)
 

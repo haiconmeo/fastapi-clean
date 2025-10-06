@@ -2,7 +2,7 @@
 
 import re
 from typing import Any, Optional, List, Dict, Tuple
-from services.common.exceptions import ValidationException, NotFoundException
+from app.common.exceptions import ValidationException, NotFoundException
 
 
 class ValidationUtils:

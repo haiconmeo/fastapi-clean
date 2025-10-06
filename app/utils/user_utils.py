@@ -1,4 +1,4 @@
-from services.common.models.user import User
+from app.models.user import User
 
 
 class UserUtils:

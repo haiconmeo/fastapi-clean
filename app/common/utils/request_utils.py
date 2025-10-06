@@ -3,7 +3,7 @@ Request utility functions
 """
 import os
 from fastapi import Request
-from services.common.config import Config
+from app.common.config import Config
 
 
 class RequestUtils:

@@ -1,0 +1,2 @@
+2025-10-06 16:35:36 - [admin_service] - [WARNING] - [main] - HTTP exception occurred: Not Found - Path: / - Code: 404
+2025-10-06 16:35:36 - [admin_service] - [WARNING] - [main] - HTTP exception occurred: Not Found - Path: /favicon.ico - Code: 404

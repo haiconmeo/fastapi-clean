@@ -1,37 +1,36 @@
-from sqlalchemy.orm import Session
 from datetime import datetime, timezone
-from typing import Optional, Tuple, List
-from services.common.models.user import User
+from typing import Dict, Optional, Tuple, List
+from uuid import uuid4
+from app.models.user import User
 
 
 class UserRepository:
-    def __init__(self, db: Session):
-        self.db = db
+    """Repository cho DynamoDB bằng PynamoDB"""
 
     def get_by_id(self, user_id: str) -> Optional[User]:
-        return self.db.query(User).filter(User.id == user_id).first()
+        try:
+            return User.get(user_id)
+        except User.DoesNotExist:
+            return None
 
     def get_by_email(self, email: str) -> Optional[User]:
-        return self.db.query(User).filter(User.email == email).first()
+        results = User.email_index.query(email)
+        return next(results, None)
 
     def get_by_account(self, name: str) -> Optional[User]:
-        return self.db.query(User).filter(User.name == name).first()
+        for user in User.scan(User.name == name):
+            return user
+        return None
 
-    def update_password(self,user_id:str, password:str) -> Optional[User]:
+    def update_password(self, user_id: str, password: str) -> Optional[User]:
         user = self.get_by_id(user_id)
         if not user:
             return None
-        user.password = password
-        self.db.commit()
-        self.db.refresh(user)
+        user.update(actions=[User.password.set(password)])
         return user
 
     def create(self, email: str, register_type: str, role_id: int = 2, password: Optional[str] = None) -> Optional[User]:
-        from uuid import uuid4
-        from services.common.models.user import RegisterType
-
         name = email.split("@")[0] if "@" in email else email
-
         user = User(
             id=str(uuid4()),
             name=name,
@@ -40,18 +39,13 @@ class UserRepository:
             avatar=None,
             is_active=1,
             is_deleted=0,
-            register_type=RegisterType(register_type),
             role_id=role_id,
+            created_at=datetime.now(timezone.utc),
         )
-        self.db.add(user)
-        self.db.commit()
-        self.db.refresh(user)
+        user.save()
         return user
 
     def create_google_user(self, email: str, name: str, google_id: str, role_id: int = 2) -> Optional[User]:
-        from uuid import uuid4
-        from services.common.models.user import RegisterType
-
         user = User(
             id=str(uuid4()),
             name=name,
@@ -63,37 +57,51 @@ class UserRepository:
             role_id=role_id,
             created_at=datetime.now(timezone.utc),
         )
-        self.db.add(user)
-        self.db.commit()
-        self.db.refresh(user)
+        user.save()
         return user
 
     def delete(self, user_id: str) -> Optional[User]:
         user = self.get_by_id(user_id)
         if not user:
             return None
-        user.is_deleted = 1
-        self.db.commit()
-        self.db.refresh(user)
+        user.update(actions=[User.is_deleted.set(1)])
         return user
 
-    def get_user_list(self, offset: int, limit: int) -> Tuple[int, List[User]]:
-        total = self.db.query(User).filter(User.is_deleted == 0, User.role_id == 2).count()
+    def get_user_list(
+            self,
+            limit: int,
+            last_evaluated_key: Optional[Dict[str, str]] = None
+        ) -> Tuple[List[User], Optional[Dict[str, str]]]:
+            scan_kwargs = {
+                "filter_condition": (User.is_deleted == 0) & (User.role_id == 2),
+                "limit": limit,
+            }
 
-        users = self.db.query(User).filter(User.is_deleted == 0, User.role_id == 2).offset(offset).limit(limit).all()
-        return total, users
+            if last_evaluated_key:
+                scan_kwargs["last_evaluated_key"] = last_evaluated_key
+
+            result = User.scan(**scan_kwargs)
+
+            items = list(result)
+            next_key = result.last_evaluated_key  # sẽ là None nếu hết dữ liệu
+
+            return items, next_key
 
     def get_admin_user(self) -> Optional[User]:
-        return self.db.query(User).filter(User.role_id == 1, User.is_deleted == 0).first()
+        for user in User.scan(User.role_id == 1 & (User.is_deleted == 0)):
+            return user
+        return None
 
     def update_admin_user(self, name: Optional[str], password: Optional[str]) -> Optional[User]:
         admin_user = self.get_admin_user()
         if not admin_user:
             return None
+
+        actions = []
         if name:
-            admin_user.name = name
+            actions.append(User.name.set(name))
         if password:
-            admin_user.password = password
-        self.db.commit()
-        self.db.refresh(admin_user)
+            actions.append(User.password.set(password))
+        if actions:
+            admin_user.update(actions=actions)
         return admin_user

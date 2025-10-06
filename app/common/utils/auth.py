@@ -1,13 +1,11 @@
 from datetime import datetime
 from typing import Optional
-from fastapi import HTTPException, Depends
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.security import HTTPBearer
 from sqlalchemy.orm import Session
-from services.common.database import get_db
-from services.common.models.user_access_token import UserAccessToken
-from services.common.models.user import User
-from services.common.redis_keys import RedisKeys
-from services.common.utils.cache import get_model_cache, set_model_cache, delete_cache
+from app.models.user_access_token import UserAccessToken
+from app.models.user import User
+from app.common.redis_keys import RedisKeys
+from app.common.utils.cache import get_model_cache, set_model_cache, delete_cache
 import logging
 
 # Configure logging
